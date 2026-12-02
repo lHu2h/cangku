@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品详情 - 淘好物</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif; background:#f5f5f5; color:#333; font-size:12px; }
+  a { text-decoration: none; color: inherit; }
+  .wrap { width: 1100px; margin: 0 auto; }
+
+  .topbar { background:#f7f7f7; border-bottom:1px solid #eee; height:32px; line-height:32px; color:#999; }
+  .topbar .wrap { display:flex; justify-content:space-between; }
+  .topbar a:hover { color:#ff5000; }
+
+  .header { background:#fff; padding:16px 0; }
+  .header .wrap { display:flex; align-items:center; gap:16px; }
+  .logo { font-size:32px; font-weight:900; color:#ff5000; letter-spacing:2px; }
+  .logo span { color:#ff7300; }
+  .crumb { color:#999; font-size:13px; }
+  .crumb b { color:#333; font-weight:normal; }
+
+  .detail { background:#fff; margin-top:14px; border-radius:8px; padding:24px; display:flex; gap:32px; }
+  .detail .pic { width:420px; height:420px; border:1px solid #f0f0f0; border-radius:8px; overflow:hidden; flex:none; }
+  .detail .pic img { width:100%; height:100%; object-fit:cover; }
+  .detail .meta { flex:1; }
+  .detail .price-bar { background:#fff8f4; border:1px solid #ffe2d2; border-radius:8px; padding:14px 16px; }
+  .detail .price-bar .label { color:#999; font-size:12px; }
+  .detail .price-bar .now { color:#ff5000; font-size:34px; font-weight:800; }
+  .detail .price-bar .now small { font-size:16px; }
+  .detail .price-bar .old { color:#bbb; font-size:13px; text-decoration:line-through; margin-left:10px; }
+  .detail .price-bar .tag { display:inline-block; background:#ff5000; color:#fff; font-size:11px; padding:2px 8px; border-radius:3px; margin-left:8px; vertical-align:middle; }
+  .detail h1 { font-size:22px; line-height:1.5; margin:18px 0 12px; font-weight:700; }
+  .detail .rows { border-top:1px dashed #eee; padding-top:12px; }
+  .detail .row { display:flex; gap:12px; padding:7px 0; font-size:13px; }
+  .detail .row .k { width:72px; color:#999; flex:none; }
+  .detail .row .v { color:#333; }
+  .detail .row .v em { color:#ff5000; font-style:normal; }
+  .buy { margin-top:20px; display:flex; gap:14px; }
+  .buy button { height:48px; border-radius:24px; border:none; cursor:pointer; font-size:16px; }
+  .buy .cart { width:180px; background:#ffe5d0; color:#ff5000; border:1px solid #ff8b4d; }
+  .buy .go { width:200px; background:#ff5000; color:#fff; }
+  .buy .cart:hover { background:#ffd9bd; }
+  .buy .go:hover { background:#e64600; }
+
+  .tabs { margin-top:14px; background:#fff; border-radius:8px; }
+  .tabs .head { display:flex; border-bottom:1px solid #f0f0f0; }
+  .tabs .head span { padding:14px 26px; font-size:15px; cursor:pointer; color:#666; }
+  .tabs .head span.on { color:#ff5000; font-weight:bold; border-bottom:2px solid #ff5000; }
+  .tabs .body { padding:20px 24px; line-height:2; color:#555; font-size:13px; }
+  .tabs .body table { border-collapse:collapse; width:100%; }
+  .tabs .body td { border:1px solid #f0f0f0; padding:8px 12px; }
+  .tabs .body td.k { width:140px; background:#fafafa; color:#888; }
+
+  .footer { margin-top:24px; padding:18px 0; text-align:center; color:#bbb; }
+  .empty { padding:60px; text-align:center; color:#999; font-size:14px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div><a href="index.html">‹ 返回首页</a> &nbsp;|&nbsp; 淘好物 &gt; 商品详情</div>
+    <div>我的淘宝 &nbsp;|&nbsp; 购物车 &nbsp;|&nbsp; 联系客服</div>
+  </div>
+</div>
+
+<div class="header">
+  <div class="wrap">
+    <div class="logo">淘<span>好物</span></div>
+    <div class="crumb">您的位置：<a href="index.html">首页</a> &gt; <b id="crumb">商品详情</b></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="detail">
+    <div class="pic"><img id="pImg" alt="商品图片"></div>
+    <div class="meta">
+      <div class="price-bar">
+        <div class="label">限时价</div>
+        <div>
+          <span class="now" id="pPrice">¥0<small>.00</small></span>
+          <span class="old" id="pOld">¥0</span>
+          <span class="tag">包邮</span>
+        </div>
+      </div>
+      <h1 id="pName">商品名称</h1>
+      <div class="rows">
+        <div class="row"><span class="k">分　　类</span><span class="v" id="pCat">—</span></div>
+        <div class="row"><span class="k">销　　量</span><span class="v"><em>2.4万+</em> 人付款</span></div>
+        <div class="row"><span class="k">服　　务</span><span class="v">7 天无理由退货 · 极速退款 · 运费险</span></div>
+        <div class="row"><span class="k">发货地</span><span class="v">广东 广州</span></div>
+      </div>
+      <div class="buy">
+        <button class="cart" onclick="alert('已加入购物车（演示）')">加入购物车</button>
+        <button class="go" onclick="alert('立即购买（演示）')">立即购买</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="head">
+      <span class="on">商品详情</span>
+      <span>规格参数</span>
+      <span>用户评价（1286）</span>
+    </div>
+    <div class="body">
+      <table>
+        <tr><td class="k">商品编号</td><td id="pNo">—</td></tr>
+        <tr><td class="k">上架时间</td><td>2026-09-01</td></tr>
+        <tr><td class="k">库存</td><td>999 件</td></tr>
+        <tr><td class="k">详情</td><td>本页面由商品卡片点击跳转而来，商品名称、价格、原价、图片均从首页列表通过 URL 参数带入，无需重复请求后端。</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">© 2026 淘好物 · 商品详情页（演示）</div>
+</div>
+
+<script>
+  // 从 URL 查询参数读取商品信息：index.html 的卡片点击时附带 name / price / old / img
+  function qs(k) {
+    var m = new URLSearchParams(location.search);
+    return m.get(k) || '';
+  }
+
+  var name  = qs('name')  || '未命名商品';
+  var price = qs('price') || '¥0';
+  var old   = qs('old')   || '';
+  var img   = qs('img')   || '';
+
+  document.title = name + ' - 淘好物';
+  document.getElementById('pName').textContent = name;
+  document.getElementById('crumb').textContent = name;
+  document.getElementById('pCat').textContent  = qs('cat') || '服装';
+
+  // 价格形如 ¥89，把整数和小数分开显示
+  var num = price.replace(/[^\d.]/g, '');
+  document.getElementById('pPrice').innerHTML = '¥' + (num || '0') + '<small>.00</small>';
+  document.getElementById('pOld').textContent = old ? old : '';
+  document.getElementById('pNo').textContent = 'SP' + String(Math.abs(hash(name)) % 900000 + 100000);
+
+  var im = document.getElementById('pImg');
+  if (img) { im.src = decodeURIComponent(img); } else { im.alt = '暂无图片'; }
+
+  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h << 5) - h + s.charCodeAt(i); h |= 0; } return h; }
+
+  // 选项卡切换
+  document.querySelectorAll('.tabs .head span').forEach(function (el) {
+    el.onclick = function () {
+      document.querySelectorAll('.tabs .head span').forEach(function (x) { x.classList.remove('on'); });
+      el.classList.add('on');
+    };
+  });
+</script>
+</body>
+</html>
