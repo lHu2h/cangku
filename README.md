@@ -17,6 +17,7 @@
 ```
 index.html      电商首页（主线基线）
 product.html    商品详情页（feature/product-detail 分支新增）
+cart.js         购物车模块（feature/shopping-cart 分支新增）
 README.md       项目说明
 ```
 

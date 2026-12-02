@@ -62,7 +62,7 @@
 <div class="topbar">
   <div class="wrap">
     <div><a href="index.html">‹ 返回首页</a> &nbsp;|&nbsp; 淘好物 &gt; 商品详情</div>
-    <div>我的淘宝 &nbsp;|&nbsp; 购物车 &nbsp;|&nbsp; 联系客服</div>
+    <div>我的淘宝 &nbsp;|&nbsp; <a href="index.html">购物车（<span id="cartCount">0</span>）</a> &nbsp;|&nbsp; 联系客服</div>
   </div>
 </div>
 
@@ -93,7 +93,7 @@
         <div class="row"><span class="k">发货地</span><span class="v">广东 广州</span></div>
       </div>
       <div class="buy">
-        <button class="cart" onclick="alert('已加入购物车（演示）')">加入购物车</button>
+        <button class="cart" id="addCart">加入购物车</button>
         <button class="go" onclick="alert('立即购买（演示）')">立即购买</button>
       </div>
     </div>
@@ -118,6 +118,7 @@
   <div class="footer">© 2026 淘好物 · 商品详情页（演示）</div>
 </div>
 
+<script src="cart.js"></script>
 <script>
   // 从 URL 查询参数读取商品信息：index.html 的卡片点击时附带 name / price / old / img
   function qs(k) {
@@ -153,6 +154,21 @@
       el.classList.add('on');
     };
   });
+
+  /* ---------- 加入购物车（feature/shopping-cart 新增）----------
+     真实写入 localStorage，并把件数回显在按钮和顶部角标上。 */
+  if (window.Cart) {
+    Cart.syncBadge();
+    document.getElementById('addCart').onclick = function () {
+      var total = Cart.add({ name: name, price: price, img: im.src });
+      if (total > 0) {
+        this.textContent = '已加入购物车（' + total + '）';
+        Cart.syncBadge();
+      } else {
+        alert('浏览器禁用了本地存储，购物车暂时不可用');
+      }
+    };
+  }
 </script>
 </body>
 </html>

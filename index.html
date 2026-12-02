@@ -118,7 +118,7 @@
     <div class="wrap">
       <a href="#">首页</a>
       <a href="#">我的淘宝</a>
-      <a href="#">购物车</a>
+      <a href="#" id="cartLink">购物车（<span id="cartCount">0</span>）</a>
       <a href="#">收藏夹</a>
     </div>
   </div>
@@ -168,6 +168,8 @@
   </div>
 
   <!-- ================= JS：后端数据 + 商品渲染 + 搜索 + 分类 + 广告 ================= -->
+  <!-- 购物车工具（feature/shopping-cart 新增），首页与详情页共用 -->
+  <script src="cart.js"></script>
   <script>
 
     /* ================================================================
@@ -448,6 +450,7 @@
        ================================================================ */
     window.addEventListener('load', function(){
       renderProducts(PRODUCTS);   // 初始渲染全部商品
+      if (window.Cart) { Cart.syncBadge(); }   // 同步购物车角标（feature/shopping-cart 新增）
       showBottomRightAd();        // 弹出右下角广告
     });
   </script>
