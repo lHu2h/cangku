@@ -45,6 +45,16 @@
     /* 商品卡片 */
     .goods { margin:20px auto 30px; }
     .goods h2 { margin-bottom:16px; font-size:20px; }
+    /* 排序工具条（feature/price-sort 新增） */
+    .goods-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .goods-head h2 { margin-bottom:0; }
+    .sort-bar { display:flex; align-items:center; gap:8px; font-size:13px; color:#666; }
+    .sort-bar select {
+      height:32px; padding:0 10px; border:1px solid #ddd; border-radius:16px;
+      background:#fff; color:#333; font-size:13px; cursor:pointer; outline:none;
+    }
+    .sort-bar select:hover { border-color:#ff5000; color:#ff5000; }
+    .sort-bar .count { color:#999; }
     .list { display:flex; flex-wrap:wrap; gap:20px; }   /* flex-wrap自动换行，gap卡片间距 */
     .card { width:225px; background:#fff; }           /* 【卡片宽度】 */
     .card img { width:100%; height:235px; object-fit:cover; }  /* 【商品图片大小】改 height 即可 */
@@ -133,7 +143,20 @@
   <!-- ================= 商品列表 ================= -->
   <!-- 商品卡片由 JS 从后端数据动态渲染，不再写死在 HTML 里 -->
   <div class="goods wrap">
-    <h2 id="goodsTitle">猜你喜欢</h2>
+    <div class="goods-head">
+      <h2 id="goodsTitle">猜你喜欢</h2>
+      <!-- 排序工具条：与搜索关键词、分类筛选同时生效（feature/price-sort 新增） -->
+      <div class="sort-bar">
+        <span class="count" id="resultCount"></span>
+        <label for="sortSel">排序</label>
+        <select id="sortSel">
+          <option value="default">默认排序</option>
+          <option value="price-asc">价格从低到高</option>
+          <option value="price-desc">价格从高到低</option>
+          <option value="name-asc">名称 A→Z</option>
+        </select>
+      </div>
+    </div>
     <div class="list" id="goodsList">
       <!-- 商品卡片由 renderProducts() 函数动态插入这里 -->
     </div>
@@ -269,7 +292,37 @@
         title.innerText = currentCategory === '全部' ? '猜你喜欢' : currentCategory + '分类（' + results.length + '件）';
       }
 
+      // 排序后再渲染（feature/price-sort 新增）
+      results = sortList(results);
+      var cnt = document.getElementById('resultCount');
+      if (cnt) { cnt.textContent = '共 ' + results.length + ' 件'; }
+
       renderProducts(results);
+    }
+
+    /* ================================================================
+       排序工具（feature/price-sort 新增）
+       ----------------------------------------------------------------
+       PRODUCTS 里的价格是 '¥89' 这种字符串，直接比较会按字典序排错，
+       所以先剥掉非数字字符转成数字再比。排序不影响筛选结果，只在
+       筛选之后对数组做一次副本排序。
+       ================================================================ */
+    function parsePrice(str) {
+      var n = parseFloat(String(str).replace(/[^\d.]/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function sortList(list) {
+      var mode = (document.getElementById('sortSel') || {}).value || 'default';
+      var arr = list.slice();   // 复制一份，避免改动 PRODUCTS 原始顺序
+      if (mode === 'price-asc') {
+        arr.sort(function (a, b) { return parsePrice(a.price) - parsePrice(b.price); });
+      } else if (mode === 'price-desc') {
+        arr.sort(function (a, b) { return parsePrice(b.price) - parsePrice(a.price); });
+      } else if (mode === 'name-asc') {
+        arr.sort(function (a, b) { return a.name.localeCompare(b.name, 'zh-Hans-CN'); });
+      }
+      return arr;
     }
 
     /* ================================================================
@@ -362,6 +415,12 @@
       if (e.key === 'Enter') {
         doSearch();
       }
+    });
+
+    /* ---------- 排序下拉框 → 改变排序方式后重新渲染（feature/price-sort 新增）
+       只重排已有的筛选结果，不需要重新请求数据。 ---------- */
+    document.getElementById('sortSel').addEventListener('change', function(){
+      doSearch();
     });
 
     /* ---------- 商品卡片点击 → 跳转详情页 ----------
