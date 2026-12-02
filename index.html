@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>淘好物 - 商品模板（标注版）</title>
+  <style>
+    /* ================================================
+       【样式区】一般不用改，要改颜色/大小在这里改
+       ================================================ */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:"Microsoft YaHei",sans-serif; background:#f5f5f5; color:#333; }
+    a { text-decoration:none; color:#333; }
+    .wrap { width:1000px; margin:0 auto; }
+
+    /* 顶部导航栏 */
+    .nav { background:#ff5000; }                      /* 【导航栏颜色】 */
+    .nav .wrap { display:flex; gap:24px; height:44px; align-items:center; }
+    .nav a { color:#fff; font-size:14px; }
+
+    /* 搜索框 */
+    .search { background:#fff; padding:20px 0; text-align:center; }
+    .search input { width:500px; height:36px; border:2px solid #ff5000; padding:0 12px; outline:none; }
+    .search button { height:36px; width:80px; border:none; background:#ff5000; color:#fff; cursor:pointer; }
+
+    /* ============ 分类栏样式 ============ */
+    .categories {
+      display:flex; gap:0; background:#fff;
+      border-bottom:1px solid #eee;
+    }
+    .cat-item {
+      padding:10px 20px; font-size:14px; cursor:pointer;
+      color:#333; border-bottom:3px solid transparent;
+      transition: all 0.2s;
+    }
+    .cat-item:hover { color:#ff5000; }
+    .cat-item.active {
+      color:#ff5000; border-bottom-color:#ff5000; font-weight:bold;
+    }
+
+    /* 空结果提示 */
+    .empty-tip {
+      text-align:center; color:#999; padding:40px 0; font-size:14px;
+    }
+
+    /* 商品卡片 */
+    .goods { margin:20px auto 30px; }
+    .goods h2 { margin-bottom:16px; font-size:20px; }
+    .list { display:flex; flex-wrap:wrap; gap:20px; }   /* flex-wrap自动换行，gap卡片间距 */
+    .card { width:225px; background:#fff; }           /* 【卡片宽度】 */
+    .card img { width:100%; height:235px; object-fit:cover; }  /* 【商品图片大小】改 height 即可 */
+    .card .info { padding:10px; }
+    .card .name { font-size:14px; height:40px; overflow:hidden; }   /* 【名称字号】 */
+    .card .price { color:#ff5000; font-size:20px; font-weight:bold; margin-top:6px; }  /* 【价格颜色/大小】 */
+    .card .old { color:#999; font-size:12px; text-decoration:line-through; margin-top:4px; }
+    .card { cursor:pointer; transition: box-shadow 0.2s; }
+    .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+    /* ============ 广告弹窗样式 ============ */
+    .ad-mask {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center; justify-content: center;
+    }
+    .ad-mask.show { display: flex; }
+    .ad-box {
+      position: relative; width: 360px; background: #fff;
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: adPop 0.3s ease;
+    }
+    .ad-box img { width: 100%; display: block; }
+    .ad-box .ad-body { padding: 14px 16px; text-align: center; }
+    .ad-box .ad-title { font-size: 16px; font-weight: bold; color:#ff5000; margin-bottom:6px; }
+    .ad-box .ad-desc { font-size: 13px; color:#666; margin-bottom:12px; }
+    .ad-box .ad-btn {
+      display:inline-block; padding:8px 28px;
+      background:#ff5000; color:#fff; border:none; border-radius:20px;
+      font-size:14px; cursor:pointer; text-decoration:none;
+    }
+    .ad-close {
+      position: absolute; top: 4px; right: 4px;
+      width: 18px; height: 18px; line-height: 16px;
+      border-radius: 50%; border: none;
+      background: rgba(0,0,0,0.5); color: #fff;
+      font-size: 14px; cursor: pointer; padding: 0; z-index: 10;
+    }
+    .ad-close:hover { background: rgba(0,0,0,0.75); }
+    .ad-bottom-right {
+      position: fixed; right: 20px; bottom: 20px; z-index: 9998;
+      width: 220px; animation: slideUp 0.4s ease;
+    }
+    .ad-bottom-right .ad-box { width: 100%; }
+    @keyframes adPop {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(60px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 顶部导航栏 ================= -->
+  <div class="nav">
+    <div class="wrap">
+      <a href="#">首页</a>
+      <a href="#">我的淘宝</a>
+      <a href="#">购物车</a>
+      <a href="#">收藏夹</a>
+    </div>
+  </div>
+
+  <!-- ================= 搜索框 ================= -->
+  <div class="search">
+    <input type="text" id="searchInput" placeholder="搜索商品（如：裙子、耳机、鞋）">
+    <button id="searchBtn">搜索</button>
+  </div>
+
+  <!-- ================= 分类栏 ================= -->
+  <!-- 点击分类标签，下方商品列表会筛选出该分类的商品 -->
+  <div class="categories wrap" id="categoryBar">
+    <span class="cat-item active" data-cat="全部">全部</span>
+    <span class="cat-item" data-cat="衣服">衣服</span>
+    <span class="cat-item" data-cat="鞋子">鞋子</span>
+    <span class="cat-item" data-cat="数码">数码</span>
+    <span class="cat-item" data-cat="配饰">配饰</span>
+    <span class="cat-item" data-cat="零食">零食</span>
+  </div>
+
+  <!-- ================= 商品列表 ================= -->
+  <!-- 商品卡片由 JS 从后端数据动态渲染，不再写死在 HTML 里 -->
+  <div class="goods wrap">
+    <h2 id="goodsTitle">猜你喜欢</h2>
+    <div class="list" id="goodsList">
+      <!-- 商品卡片由 renderProducts() 函数动态插入这里 -->
+    </div>
+  </div>
+
+  <!-- ================= 页脚 ================= -->
+  <div class="wrap" style="text-align:center; color:#999; padding:16px 0;">
+    © 2026 淘好物 - 模板演示页面
+  </div>
+
+  <!-- ================= JS：后端数据 + 商品渲染 + 搜索 + 分类 + 广告 ================= -->
+  <script>
+
+    /* ================================================================
+       第一部分：模拟后端商品数据
+       ----------------------------------------------------------------
+       实际项目中，这些数据由后端服务器返回（通过 fetch/Ajax 请求获取）。
+       这里用 JS 数组模拟后端数据库，每个商品包含：
+       name(名称) / price(价格) / old(原价) / img(图片) / cat(分类)
+       图片URL来自淘宝网真实商品图片（alicdn.com）
+       ================================================================ */
+    const PRODUCTS = [
+      { name:'秋季新款法式碎花连衣裙显瘦长裙', price:'¥89',  old:'¥299',
+        img:'https://g-search3.alicdn.com/img/bao/uploaded/i4/i3/1110361036/O1CN01Va4Zz01JWXSJJyHpP_!!1110361036.jpg',
+        cat:'衣服' },
+
+      { name:'冬季加厚毛呢大衣中长款外套', price:'¥399', old:'¥899',
+        img:'https://g-search2.alicdn.com/img/bao/uploaded/i4/i1/2408434649/O1CN01v3rDq11kDIQCLIeaf_!!2408434649.jpg',
+        cat:'衣服' },
+
+      { name:'夏季短袖T恤纯棉宽松上衣', price:'¥39', old:'¥99',
+        img:'https://g-search2.alicdn.com/img/bao/uploaded/i4/i4/2973191618/O1CN01yJVmx31Np5vx3XnOt_!!4611686018427383234-0-item_pic.jpg_360x360q90.jpg_.webp',
+        cat:'衣服' },
+
+      { name:'无线蓝牙降噪耳机超长续航', price:'¥129', old:'¥399',
+        img:'https://img.alicdn.com/imgextra/i1/713464357/O1CN01HxXyPd1i3YjzuTHJ9_!!713464357.jpg_200x200.jpg',
+        cat:'数码' },
+
+      { name:'智能运动手环心率监测防水手表', price:'¥149', old:'¥399',
+        img:'http://img.alicdn.com/img/O1CN019Sl8MYdmy8I2vH2e_!!4611686018427383977-0-item_pic.jpg_360x360q90.jpg_.webp',
+        cat:'数码' },
+
+      { name:'高清蓝牙音箱低音炮便携', price:'¥199', old:'¥499',
+        img:'https://img.alicdn.com/imgextra/i1/2423687344/O1CN01Hj34xx247bmcvLmxI_!!2423687344.jpg_200x200.jpg',
+        cat:'数码' },
+
+      { name:'男士透气网面运动鞋轻便跑步鞋', price:'¥159', old:'¥459',
+        img:'http://img.alicdn.com/img/O1CN01H0qdNT4WhQF1chua_!!4611686018427385146-0-item_pic.jpg_360x360q90.jpg_.webp',
+        cat:'鞋子' },
+
+      { name:'女士帆布鞋百搭休闲板鞋', price:'¥79', old:'¥199',
+        img:'http://img.alicdn.com/img/i1/427390196/O1CN01ikvyOT1DJofSHNCUu_!!4611686018427385076-0-saturn_solar.jpg_360x360q90.jpg_.webp',
+        cat:'鞋子' },
+
+      { name:'真皮皮带男士自动扣商务腰带', price:'¥69', old:'¥168',
+        img:'http://img.alicdn.com/img/i4/52947316/O1CN01tAp5t823umdAhBA8X_!!4611686018427382132-0-saturn_solar.jpg_360x360q90.jpg_.webp',
+        cat:'配饰' },
+
+      { name:'时尚墨镜防紫外线太阳镜', price:'¥49', old:'¥129',
+        img:'http://img.alicdn.com/img/O1CN01IdPrUq281tGZ0FlX5_!!4159907873.jpg_360x360q90.jpg_.webp',
+        cat:'配饰' },
+
+      { name:'新疆大枣核桃零食礼包', price:'¥35', old:'¥88',
+        img:'http://img.alicdn.com/img/O1CN01NlbQJz2F5k0BBG8Vy_!!4611686018427380941-2-item_pic.png_360x360q90.jpg_.webp',
+        cat:'零食' },
+
+      { name:'手撕面包整箱早餐蛋糕', price:'¥25', old:'¥59',
+        img:'http://img.alicdn.com/img/O1CN01CpmVN51EZDh7ZFAr6_!!4611686018427381661-0-item_pic.jpg_360x360q90.jpg_.webp',
+        cat:'零食' },
+
+      { name:'广东技术师范大学', price:'¥6', old:'¥666',
+        img:'https://kkimgs.yisou.com/ims?kt=url&at=ori&key=aHR0cHM6Ly81YjA5ODhlNTk1MjI1LmNkbi5zb2h1Y3MuY29tL2ltYWdlcy8yMDE5MTAxMS8wNDZkYjFmZmNlOGE0NTNjYmQ3MGJkYTRiYzEwYTdmMy5qcGVn&sign=yx:nXXJ3OD9RCc3tZwLh5dOH179xo0=&tv=0_0',
+        cat:'配饰' },
+    ];
+
+    /* 当前选中的分类（'全部' 表示不筛选） */
+    let currentCategory = '全部';
+
+    /* ================================================================
+       第二部分：渲染商品列表
+       ----------------------------------------------------------------
+       传入一个商品数组，把数组中的每个商品渲染成一个 .card DOM 元素，
+       插入到 #goodsList 容器中。
+       ================================================================ */
+    function renderProducts(list) {
+      const container = document.getElementById('goodsList');
+      container.innerHTML = '';  // 清空旧商品（每次重新渲染前先清空）
+
+      // 如果没有匹配的商品，显示空结果提示
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-tip">没有找到相关商品，换个关键词试试~</div>';
+        return;
+      }
+
+      // 遍历商品数组，为每个商品创建一个卡片 DOM
+      list.forEach(function(item){
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML =
+          '<img src="' + item.img + '" alt="商品图片">' +
+          '<div class="info">' +
+            '<div class="name">' + item.name + '</div>' +
+            '<div class="price">' + item.price + '</div>' +
+            '<div class="old">' + item.old + '</div>' +
+          '</div>';
+        container.appendChild(card);
+      });
+    }
+
+    /* ================================================================
+       第三部分：搜索功能
+       ----------------------------------------------------------------
+       用户在搜索框输入关键词（如"裙子"），点搜索按钮后：
+       1. 从后端数据中筛选 name 包含关键词的商品
+       2. 如果同时选了分类，也按分类筛选
+       3. 把筛选结果渲染到页面
+       ================================================================ */
+    function doSearch() {
+      const keyword = document.getElementById('searchInput').value.trim();
+
+      // 从全部数据中筛选：商品名称包含关键词 &&（分类为全部 或 商品分类等于当前分类）
+      let results = PRODUCTS.filter(function(item){
+        var matchKeyword = item.name.indexOf(keyword) >= 0;   // 名称中包含关键词
+        var matchCategory = currentCategory === '全部' || item.cat === currentCategory;  // 分类匹配
+        return matchKeyword && matchCategory;
+      });
+
+      // 更新标题
+      var title = document.getElementById('goodsTitle');
+      if (keyword) {
+        title.innerText = '搜索"' + keyword + '"的结果（' + results.length + '件）';
+      } else {
+        title.innerText = currentCategory === '全部' ? '猜你喜欢' : currentCategory + '分类（' + results.length + '件）';
+      }
+
+      renderProducts(results);
+    }
+
+    /* ================================================================
+       第四部分：分类筛选功能
+       ----------------------------------------------------------------
+       点击分类栏的某个标签后：
+       1. 更新当前分类（currentCategory）
+       2. 高亮被选中的标签（加 .active 类）
+       3. 重新筛选并渲染商品
+       ================================================================ */
+    document.querySelectorAll('.cat-item').forEach(function(cat){
+      cat.addEventListener('click', function(){
+        // 1. 移除所有标签的 active 类，再给被点击的标签加上 active
+        document.querySelectorAll('.cat-item').forEach(function(c){ c.classList.remove('active'); });
+        cat.classList.add('active');
+
+        // 2. 从 data-cat 属性读取分类名，更新当前分类
+        currentCategory = cat.getAttribute('data-cat');
+
+        // 3. 清空搜索框，按分类重新筛选
+        document.getElementById('searchInput').value = '';
+        doSearch();
+      });
+    });
+
+    /* ================================================================
+       第五部分：广告功能
+       ================================================================ */
+
+    /* ---------- 通用：创建一个广告 DOM ---------- */
+    function createAdBox(imgSrc, title, desc, btnText, btnHref) {
+      const box = document.createElement('div');
+      box.className = 'ad-box';
+      box.innerHTML =
+        '<button class="ad-close" title="关闭">×</button>' +
+        '<img src="' + imgSrc + '" alt="广告">' +
+        '<div class="ad-body">' +
+          '<div class="ad-title">' + title + '</div>' +
+          '<div class="ad-desc">' + desc + '</div>' +
+          '<a class="ad-btn" href="' + (btnHref || 'javascript:;') + '">' + btnText + '</a>' +
+        '</div>';
+      return box;
+    }
+
+    /* ---------- 1. 右下角游戏广告（进入页面即显示） ---------- */
+    function showBottomRightAd() {
+      const ad = document.createElement('div');
+      ad.className = 'ad-bottom-right';
+      const box = createAdBox(
+        'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=mobile%20game%20hero%20fantasy%20sword%20colorful%20art&image_size=square',
+        '幻剑奇缘 热血公测',
+        '登录送VIP12 + 8888元宝',
+        '立即下载'
+      );
+      ad.appendChild(box);
+      document.body.appendChild(ad);
+      box.querySelector('.ad-close').onclick = function(){ ad.remove(); };
+    }
+
+    /* ---------- 2. 点击搜索按钮弹窗广告 ---------- */
+    function showSearchAd() {
+      const mask = document.createElement('div');
+      mask.className = 'ad-mask show';
+      const box = createAdBox(
+        'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=summer%20sale%20shopping%20discount%20red%20voucher&image_size=landscape_16_9',
+        '超级品牌日 满300减50',
+        '搜索任意商品即可领取优惠券',
+        '马上领取'
+      );
+      mask.appendChild(box);
+      document.body.appendChild(mask);
+      function close(){ mask.remove(); }
+      box.querySelector('.ad-close').onclick = close;
+      mask.onclick = function(e){ if(e.target === mask) close(); };
+    }
+
+    /* ================================================================
+       第六部分：绑定事件
+       ================================================================ */
+
+    // 搜索按钮点击 → 弹广告 + 执行搜索
+    document.getElementById('searchBtn').addEventListener('click', function(e){
+      e.preventDefault();
+      showSearchAd();
+      doSearch();
+    });
+
+    // 搜索框按回车 → 执行搜索
+    document.getElementById('searchInput').addEventListener('keydown', function(e){
+      if (e.key === 'Enter') {
+        doSearch();
+      }
+    });
+
+    /* ---------- 商品卡片点击 → 跳转详情页 ----------
+       因为商品卡片是动态生成的，需要用"事件委托"：
+       把点击事件绑在父容器上，通过 e.target.closest('.card') 找到被点击的卡片。
+       ================================================================ */
+    document.getElementById('goodsList').addEventListener('click', function(e){
+      var card = e.target.closest('.card');
+      if (!card) return;
+
+      var name  = card.querySelector('.name').innerText;
+      var price = card.querySelector('.price').innerText;
+      var img   = card.querySelector('img').src;
+      var old   = card.querySelector('.old') ? card.querySelector('.old').innerText : '';
+      var url = 'product.html'
+        + '?name='  + encodeURIComponent(name)
+        + '&price=' + encodeURIComponent(price)
+        + '&img='   + encodeURIComponent(img)
+        + '&old='   + encodeURIComponent(old);
+      window.location.href = url;
+    });
+
+    /* ================================================================
+       第七部分：页面加载完成后的初始化
+       ================================================================ */
+    window.addEventListener('load', function(){
+      renderProducts(PRODUCTS);   // 初始渲染全部商品
+      showBottomRightAd();        // 弹出右下角广告
+    });
+  </script>
+
+</body>
+</html>
