@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的收藏 - 淘好物</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif; background:#f5f5f5; color:#333; font-size:13px; }
+  a { text-decoration:none; color:inherit; }
+  .wrap { width:1100px; margin:0 auto; }
+
+  .nav { background:#ff5000; }
+  .nav .wrap { display:flex; gap:24px; height:44px; align-items:center; }
+  .nav a { color:#fff; font-size:14px; }
+  .nav a.active { font-weight:bold; text-decoration:underline; }
+
+  .head { background:#fff; padding:18px 0; margin-bottom:14px; }
+  .head .wrap { display:flex; align-items:baseline; gap:14px; }
+  .head h1 { font-size:20px; }
+  .head .tip { color:#999; font-size:12px; }
+
+  .panel { background:#fff; border-radius:8px; padding:16px 18px; min-height:260px; }
+  .list { display:flex; flex-wrap:wrap; gap:16px; }
+  .card { width:206px; border:1px solid #f0f0f0; border-radius:8px; overflow:hidden; background:#fff; transition:.2s; }
+  .card:hover { box-shadow:0 4px 14px rgba(0,0,0,.12); transform:translateY(-2px); }
+  .card img { width:100%; height:200px; object-fit:cover; display:block; background:#fafafa; }
+  .card .info { padding:10px; }
+  .card .name { font-size:13px; line-height:19px; height:38px; overflow:hidden; }
+  .card .price { color:#ff5000; font-size:17px; font-weight:bold; margin-top:6px; }
+  .card .ops { display:flex; gap:8px; margin-top:10px; }
+  .card .ops a, .card .ops button {
+    flex:1; height:30px; line-height:28px; text-align:center; font-size:12px;
+    border-radius:15px; cursor:pointer; border:1px solid #ff5000; background:#fff; color:#ff5000;
+  }
+  .card .ops a { background:#ff5000; color:#fff; }
+  .card .ops button:hover { background:#fff5ef; }
+
+  .empty { text-align:center; color:#999; padding:70px 0; font-size:14px; }
+  .empty a { color:#ff5000; }
+
+  .footer { text-align:center; color:#bbb; padding:20px 0; font-size:12px; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="wrap">
+    <a href="index.html">首页</a>
+    <a href="#">我的淘宝</a>
+    <a href="index.html">购物车（<span id="cartCount">0</span>）</a>
+    <a href="favorites.html" class="active">我的收藏（<span id="favCount">0</span>）</a>
+  </div>
+</div>
+
+<div class="head">
+  <div class="wrap">
+    <h1>我的收藏</h1>
+    <span class="tip">收藏保存在本机浏览器中，换浏览器或清理缓存后会清空</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="panel" id="panel"></div>
+  <div class="footer">© 2026 淘好物 · 我的收藏（演示）</div>
+</div>
+
+<script src="cart.js"></script>
+<script src="favorites.js"></script>
+<script>
+  // 渲染收藏列表（feature/goods-favorites 新增）
+  function render() {
+    var list = Fav.read();
+    var panel = document.getElementById('panel');
+
+    if (!list.length) {
+      panel.innerHTML =
+        '<div class="empty">还没有收藏任何商品，去 <a href="index.html">首页</a> 点商品右上角的 ☆ 试试</div>';
+      Fav.syncBadge();
+      if (window.Cart) Cart.syncBadge();
+      return;
+    }
+
+    var html = '<div class="list">';
+    list.forEach(function (it, i) {
+      var url = 'product.html?name=' + encodeURIComponent(it.name)
+        + '&price=' + encodeURIComponent(it.price || '')
+        + '&old=' + encodeURIComponent(it.old || '')
+        + '&img=' + encodeURIComponent(it.img || '');
+      html += '<div class="card" data-i="' + i + '">' +
+        '<img src="' + (it.img || '') + '" alt="' + it.name + '">' +
+        '<div class="info">' +
+          '<div class="name">' + it.name + '</div>' +
+          '<div class="price">' + (it.price || '') + '</div>' +
+          '<div class="ops">' +
+            '<a href="' + url + '">看详情</a>' +
+            '<button class="del" data-name="' + it.name + '">取消收藏</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // 事件委托：取消收藏后重新渲染
+    panel.querySelectorAll('.del').forEach(function (btn) {
+      btn.onclick = function () {
+        Fav.remove(btn.getAttribute('data-name'));
+        render();
+      };
+    });
+
+    Fav.syncBadge();
+    if (window.Cart) Cart.syncBadge();
+  }
+
+  window.addEventListener('load', render);
+</script>
+</body>
+</html>
