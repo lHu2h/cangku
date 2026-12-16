@@ -20,6 +20,7 @@ product.html    商品详情页（feature/product-detail 分支新增）
 cart.js         购物车模块（feature/shopping-cart 分支新增）
 favorites.js    收藏模块（feature/goods-favorites 分支新增）
 favorites.html  我的收藏页（feature/goods-favorites 分支新增）
+history.js      搜索历史模块（feature/search-history 分支新增）
 README.md       项目说明
 ```
 
@@ -37,3 +38,4 @@ README.md       项目说明
 | `feature/price-sort` | 价格 / 销量排序，与分类、搜索联动 | 已合并 |
 | `feature/shopping-cart` | 基于 localStorage 的购物车与角标 | 已合并 |
 | `feature/goods-favorites` | 商品收藏：卡片 ☆ 按钮 + 「我的收藏」页面 | 已合并 |
+| `feature/search-history` | 搜索历史：记录最近 8 条关键词，可点回搜、可清空 | 已合并 |
