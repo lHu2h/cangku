@@ -119,6 +119,7 @@
 </div>
 
 <script src="cart.js"></script>
+<script src="recent.js"></script>
 <script>
   // 从 URL 查询参数读取商品信息：index.html 的卡片点击时附带 name / price / old / img
   function qs(k) {
@@ -130,8 +131,11 @@
   var price = qs('price') || '¥0';
   var old   = qs('old')   || '';
   var img   = qs('img')   || '';
-
   document.title = name + ' - 淘好物';
+  // 记一次浏览（feature/recent-viewed 新增）：打开详情页就写入最近浏览
+  if (window.Recent && name && name !== '未命名商品') {
+    Recent.add({ name: name, price: price, old: old, img: img });
+  }
   document.getElementById('pName').textContent = name;
   document.getElementById('crumb').textContent = name;
   document.getElementById('pCat').textContent  = qs('cat') || '服装';
