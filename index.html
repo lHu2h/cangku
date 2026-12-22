@@ -56,6 +56,19 @@
       text-align:center; color:#999; padding:40px 0; font-size:14px;
     }
 
+    /* ===== 最近浏览（feature/recent-viewed 新增） ===== */
+    .recent { display:none; margin:20px auto 0; background:#fff; border-radius:8px; padding:14px 16px; }
+    .recent.show { display:block; }
+    .recent-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .recent-head h3 { font-size:15px; color:#333; }
+    .recent-head button { background:none; border:none; color:#bbb; font-size:12px; cursor:pointer; }
+    .recent-head button:hover { color:#ff5000; }
+    .recent-list { display:flex; gap:12px; overflow-x:auto; }
+    .recent-item { width:110px; flex:none; cursor:pointer; text-decoration:none; }
+    .recent-item img { width:110px; height:110px; object-fit:cover; border-radius:6px; display:block; }
+    .recent-item .n { font-size:12px; color:#555; margin-top:6px; height:17px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .recent-item .p { font-size:13px; color:#ff5000; font-weight:bold; margin-top:2px; }
+
     /* 商品卡片 */
     .goods { margin:20px auto 30px; }
     .goods h2 { margin-bottom:16px; font-size:20px; }
@@ -169,8 +182,11 @@
     <span class="cat-item" data-cat="零食">零食</span>
   </div>
 
+  <!-- 最近浏览（feature/recent-viewed 新增）：有浏览记录才显示 -->
+  <div class="recent wrap" id="recentBar"></div>
+
   <!-- ================= 商品列表 ================= -->
-  <!-- 商品卡片由 JS 从后端数据动态渲染，不再写死在 HTML 里 -->
+  <!-- 商品卡片由 JS 从后端数据动态插入，不再写死在 HTML 里 -->
   <div class="goods wrap">
     <div class="goods-head">
       <h2 id="goodsTitle">猜你喜欢</h2>
@@ -203,6 +219,8 @@
   <script src="favorites.js"></script>
   <!-- 搜索历史（feature/search-history 新增） -->
   <script src="history.js"></script>
+  <!-- 最近浏览（feature/recent-viewed 新增） -->
+  <script src="recent.js"></script>
   <script>
 
     /* ================================================================
@@ -346,6 +364,39 @@
           History.clear();
           renderHistory();
         };
+      }
+    }
+
+    /* ---------- 最近浏览渲染（feature/recent-viewed 新增）----------
+       有记录才显示；点商品回到详情页，点「清空」全部删除。 */
+    function renderRecent() {
+      var bar = document.getElementById('recentBar');
+      if (!bar || !window.Recent) return;
+      var list = Recent.read();
+      if (!list.length) {
+        bar.className = 'recent wrap';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.className = 'recent wrap show';
+      var html = '<div class="recent-head"><h3>最近浏览</h3>' +
+        '<button id="recentClear" type="button">清空</button></div><div class="recent-list">';
+      list.forEach(function (it) {
+        var url = 'product.html?name=' + encodeURIComponent(it.name)
+          + '&price=' + encodeURIComponent(it.price || '')
+          + '&old=' + encodeURIComponent(it.old || '')
+          + '&img=' + encodeURIComponent(it.img || '');
+        html += '<a class="recent-item" href="' + url + '">' +
+          '<img src="' + (it.img || '') + '" alt="">' +
+          '<div class="n">' + it.name + '</div>' +
+          '<div class="p">' + (it.price || '') + '</div></a>';
+      });
+      html += '</div>';
+      bar.innerHTML = html;
+
+      var clearBtn = document.getElementById('recentClear');
+      if (clearBtn) {
+        clearBtn.onclick = function () { Recent.clear(); renderRecent(); };
       }
     }
 
@@ -548,6 +599,7 @@
       if (window.Cart) { Cart.syncBadge(); }   // 同步购物车角标（feature/shopping-cart 新增）
       if (window.Fav) { Fav.syncBadge(); }     // 同步收藏角标（feature/goods-favorites 新增）
       renderHistory();                         // 还原搜索历史（feature/search-history 新增）
+      renderRecent();                          // 还原最近浏览（feature/recent-viewed 新增）
       showBottomRightAd();        // 弹出右下角广告
     });
   </script>
