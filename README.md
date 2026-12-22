@@ -41,3 +41,4 @@ README.md       项目说明
 | `feature/goods-favorites` | 商品收藏：卡片 ☆ 按钮 + 「我的收藏」页面 | 已合并 |
 | `feature/search-history` | 搜索历史：记录最近 8 条关键词，可点回搜、可清空 | 已合并 |
 | `feature/recent-viewed` | 最近浏览：详情页记录，首页横向展示最近 6 件 | 已合并 |
+| `feature/recent-remove` | 最近浏览：单条移除（条目右上角 ×） | 已合并 |
