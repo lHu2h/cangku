@@ -47,5 +47,12 @@
     return [];
   }
 
-  global.Recent = { read: read, add: add, clear: clear };
+  /** 删掉单条记录（feature/recent-remove 新增） */
+  function remove(name) {
+    var list = read().filter(function (x) { return x.name !== name; });
+    write(list);
+    return list;
+  }
+
+  global.Recent = { read: read, add: add, clear: clear, remove: remove };
 })(window);
